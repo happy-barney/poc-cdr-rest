@@ -1,0 +1,26 @@
+
+FROM debian:13
+
+ARG DEW_DEPS_BASE="/opt/dependencies"
+
+VOLUME ${DEW_DEPS_BASE}/perl5
+
+ENV PERL_CPANM_HOME="${DEW_DEPS_BASE}/perl5/.cpanm"
+ENV PERL5LIB=${DEW_DEPS_BASE}/lib/perl5:${DEW_DEPS_BASE}/perl5/lib/perl5
+
+RUN true \
+ && apt -y update \
+ && apt -y install \
+    build-essential \
+    cpanminus \
+    curl \
+    libcpanel-json-xs-perl \
+    libdancer2-perl \
+    libdatetime-perl \
+    libpath-tiny-perl \
+    libjson-maybexs-perl \
+    libplack-perl \
+    perl \
+ && apt clean \
+ && rm -rf /var/lib/apt/lists \
+ && true

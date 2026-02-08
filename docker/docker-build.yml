@@ -1,3 +1,8 @@
 
 ---
 services:
+  app-base:
+    image: ${DEW_SERVICE_NAME}-app-base:${DEW_SERVICE_REVISION}
+    build:
+      context: ../
+      dockerfile: docker/Dockerfile.app-base
