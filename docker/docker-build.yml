@@ -6,3 +6,14 @@ services:
     build:
       context: ../
       dockerfile: docker/Dockerfile.app-base
+
+  app-dev:
+    image: ${DEW_SERVICE_NAME}-app-dev:${DEW_SERVICE_REVISION}
+    depends_on:
+      - app-base
+    build:
+      args:
+        DEW_SERVICE_NAME: ${DEW_SERVICE_NAME}
+        DEW_SERVICE_REVISION: ${DEW_SERVICE_REVISION}
+      context: ../
+      dockerfile: docker/Dockerfile.app-dev

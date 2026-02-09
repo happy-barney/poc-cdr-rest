@@ -1,0 +1,24 @@
+
+# using default values so docker will not complain
+ARG DEW_SERVICE_NAME=dummy
+ARG DEW_SERVICE_REVISION=dummy
+
+FROM ${DEW_SERVICE_NAME}-app-base:${DEW_SERVICE_REVISION}
+
+RUN true \
+ && apt update \
+ && apt -y upgrade \
+ && apt -y install \
+    sudo \
+ && apt clean \
+ && rm -rf /var/lib/apt/lists \
+ && true
+
+COPY --chown=root:root --chmod=444 \
+	docker/sudo/allow-root-all \
+	/etc/sudoers.d/allow-root-all
+
+COPY --chown=root:root --chmod=444 \
+	docker/sudo/pam \
+	/etc/pam.d/sudo
+
