@@ -29,7 +29,7 @@ function o () {
 	"$@"
 }
 
-function dew-app-perl-installdeps {
+function dew-app-perl-run-cpanm {
 	local service="$1" ; shift
 
 	dew-docker-compose \
@@ -43,6 +43,10 @@ function dew-app-perl-installdeps {
 		--local-lib "/opt/dependencies/perl5" \
 		--configure-timeout 1200 \
 		"$@"
+}
+
+function dew-app-perl-installdeps {
+	dew-app-perl-run-cpanm "$@" --installdeps .
 }
 
 function dew-app-perl-run-perl {
