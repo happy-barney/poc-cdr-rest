@@ -5,14 +5,17 @@ use warnings;
 use Syntax::Construct q (package-block);
 
 package HPB::Tech::Test::Giacom::Constraints v1.0.0 {
-	use Type::Library -base => -declare =>
-		q (CDR_Date),
-		q (CDR_Time),
-		q (CSV_Record),
-		;
-
+	use Time::Piece;
 	use Type::Utils -all;
 	use Types::Standard -types;
+
+	use Type::Library -base => -declare =>
+		q (CDR_Date),
+		q (CDR_Date_Num),
+		q (CDR_Time),
+		q (CDR_Time_Num),
+		q (CSV_Record),
+		;
 
 	declare CDR_Date,
 		as Str,
@@ -52,6 +55,14 @@ package HPB::Tech::Test::Giacom::Constraints v1.0.0 {
 		message { q (Must be 24h time format HH:MM:SS) }
 		;
 
+	declare CDR_Date_Num,
+		as Num
+		;
+
+	declare CDR_Time_Num,
+		as Num
+		;
+
 	declare CSV_Record, as Dict [
 		call_date => CDR_Date,
 		caller_id => Str,
@@ -63,6 +74,18 @@ package HPB::Tech::Test::Giacom::Constraints v1.0.0 {
 		reference => Str,
 		type      => Str,
 	];
+
+	coerce CDR_Date_Num,
+		from CDR_Date,
+		via {
+			Time::Piece::->strptime ($_, q (%d/%m/%Y))->epoch
+		};
+
+	coerce CDR_Time_Num,
+		from CDR_Time,
+		via {
+			Time::Piece::->strptime ($_, q (%H:%M:%S))->epoch
+		};
 
 	__PACKAGE__;
 }
@@ -79,13 +102,25 @@ HPB::Tech::Test::Giacom::Constraints - data constraints
 
 =head1 SYNOPSIS
 
-    use HPB::Tech::Test::Giacom::Constraints qw (CSV_Record);
+    use HPB::Tech::Test::Giacom::Constraints qw (
+        CDR_Date CDR_Date_Num
+        CDR_Time CDR_Time_Num
+        CSV_Record
+    );
 
     sub process_record {
         my ($record) = @_;
 
-        die unless CSV_Record->check ($record);
+        die
+            unless CSV_Record->check ($record)
+            ;
     }
+
+    # Coerce CDR_Date to number (epoch time)
+    my $date_num = CDR_Date_Num->coerce (q (16/08/2016));
+
+    # Coerce CDR_Time to number (seconds since midnight)
+    my $time_num = CDR_Time_Num->coerce (q (14:21:33));
 
 =head1 DESCRIPTION
 
@@ -97,9 +132,19 @@ Data constraint library for Giacom tech test.
 
 String constraint for date format: dd/mm/yyyy
 
+=head2 CDR_Date_Num
+
+Numeric type with coercion from C<CDR_Date>.
+Converts date string to epoch time.
+
 =head2 CDR_Time
 
 String constraint for 24h time format: HH:MM:SS
+
+=head2 CDR_Time_Num
+
+Numeric type with coercion from C<CDR_Time>.
+Converts time string to seconds since midnight.
 
 =head2 CSV_Record
 

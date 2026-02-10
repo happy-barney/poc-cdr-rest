@@ -1,5 +1,6 @@
 
 requires q (Path::Tiny);
+requires q (Time::Piece);
 requires q (Type::Library);
 requires q (Type::Utils);
 requires q (Types::Standard);
