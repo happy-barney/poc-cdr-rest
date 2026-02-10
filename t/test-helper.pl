@@ -4,12 +4,39 @@ use warnings;
 
 use Carp::Always; # Must come before Test::YAFT as far as it replaces $SIG{WARN}
 
+use Context::Singleton;
 use Path::Tiny;
 use Test::YAFT;
+
+my $SINGLETON_TESTING_CONSTRAINT = q (singleton-testing-constraint);
 
 sub fixture;
 sub fixture_root;
 sub test_root;
+
+sub _deduce_undef {
+	my ($singleton) = @_;
+
+	return
+		unless try_deduce $singleton
+		;
+
+	return deduce $singleton;
+}
+
+sub assume_constraint {
+	my ($title, %args) = @_;
+
+	my $constraint = $args{constraint}
+		// _deduce_undef ($SINGLETON_TESTING_CONSTRAINT)
+		// die q (No constraint specified and none found in context)
+		;
+
+	it $title
+		=> got    { $constraint->check ($args{value}); }
+		=> expect => $args{expect} // expect_true
+		;
+}
 
 sub fixture {
 	return fixture_root ()->child (@_);
@@ -21,6 +48,12 @@ sub fixture_root {
 
 sub test_root {
 	return Path::Tiny::->new (__FILE__)->parent;
+}
+
+sub testing_constraint (&) {
+	my ($code) = @_;
+
+	proclaim $SINGLETON_TESTING_CONSTRAINT => $code->();
 }
 
 1;

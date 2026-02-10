@@ -1,5 +1,8 @@
 
 requires q (Path::Tiny);
+requires q (Type::Library);
+requires q (Type::Utils);
+requires q (Types::Standard);
 
 on q (test) => sub {
 	requires q (Carp::Always);
