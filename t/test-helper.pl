@@ -8,6 +8,9 @@ use Context::Singleton;
 use Path::Tiny;
 use Test::YAFT;
 
+use HPB::Tech::Test::Giacom::Model;
+
+my $SINGLETON_MODEL              = q (singleton-model);
 my $SINGLETON_TESTING_CONSTRAINT = q (singleton-testing-constraint);
 
 sub fixture;
@@ -24,6 +27,12 @@ sub _deduce_undef {
 	return deduce $singleton;
 }
 
+sub arrange_model (&) {
+	my ($code) = @_;
+
+	arrange { $SINGLETON_MODEL => $code->() };
+}
+
 sub assume_constraint {
 	my ($title, %args) = @_;
 
@@ -38,12 +47,23 @@ sub assume_constraint {
 		;
 }
 
+
 sub fixture {
 	return fixture_root ()->child (@_);
 }
 
 sub fixture_root {
 	return test_root->child (q (fixture));
+}
+
+sub model () {
+	_deduce_undef ($SINGLETON_MODEL)
+		// & model_dummy
+		;
+}
+
+sub model_dummy {
+	state $model = bless {}, HPB::Tech::Test::Giacom::Model::;
 }
 
 sub test_root {

@@ -1,10 +1,13 @@
 
+requires q (Moo);
 requires q (Path::Tiny);
+requires q (Syntax::Construct);
 requires q (Text::CSV_XS);
 requires q (Time::Piece);
 requires q (Type::Library);
 requires q (Type::Utils);
 requires q (Types::Standard);
+requires q (namespace::clean);
 
 on q (test) => sub {
 	requires q (Carp::Always);

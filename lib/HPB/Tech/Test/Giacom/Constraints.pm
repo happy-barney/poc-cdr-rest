@@ -12,6 +12,7 @@ package HPB::Tech::Test::Giacom::Constraints v1.0.0 {
 	use Type::Library -base => -declare =>
 		q (CDR_Date),
 		q (CDR_Date_Num),
+		q (CDR_Record),
 		q (CDR_Time),
 		q (CDR_Time_Num),
 		q (CSV_Record),
@@ -58,6 +59,20 @@ package HPB::Tech::Test::Giacom::Constraints v1.0.0 {
 	declare CDR_Date_Num,
 		as Num
 		;
+
+	declare CDR_Record, as Dict [
+		call_date     => Num,
+		call_finished => Num,
+		call_started  => Num,
+		caller_id     => Str,
+		cost          => Num,
+		currency      => Str,
+		duration      => Num,
+		end_time      => Num,
+		recipient     => Str,
+		reference     => Str,
+		type          => Str,
+	];
 
 	declare CDR_Time_Num,
 		as Num
