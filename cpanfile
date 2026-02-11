@@ -18,6 +18,9 @@ requires q (namespace::clean);
 
 on q (test) => sub {
 	requires q (Carp::Always);
+	requires q (HTTP::Request);
+	requires q (HTTP::Status);
+	requires q (Plack::Test);
 	requires q (Test::YAFT);
 	requires q (require::relative);
 };

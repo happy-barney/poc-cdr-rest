@@ -5,8 +5,12 @@ use warnings;
 use Carp::Always; # Must come before Test::YAFT as far as it replaces $SIG{WARN}
 
 use Context::Singleton;
+use HTTP::Request;
+use HTTP::Status qw (:constants);
+use JSON::MaybeXS;
 use Path::Tiny;
 use PerlX::Maybe qw (maybe);
+use Plack::Test;
 use Safe::Isa;
 use Scalar::Util;
 use Test::YAFT;
@@ -23,6 +27,7 @@ my $SINGLETON_TESTING_CONSTRAINT = q (singleton-testing-constraint);
 
 sub fixture;
 sub fixture_root;
+sub model;
 sub service;
 sub test_root;
 
@@ -34,6 +39,22 @@ sub _deduce_undef {
 		;
 
 	return deduce $singleton;
+}
+
+sub _default_service_class {
+	_deduce_undef ($SINGLETON_SERVICE_CLASS)
+		// die q (Service class not provided)
+		;
+}
+
+sub app {
+	state $app = do {
+		require HPB::Tech::Test::Giacom;
+
+		HPB::Tech::Test::Giacom::set (model => model);
+
+		HPB::Tech::Test::Giacom::->to_app;
+	};
 }
 
 sub arrange_model (&) {
@@ -54,6 +75,48 @@ sub assume_constraint {
 		=> got    { $constraint->check ($args{value}); }
 		=> expect => $args{expect} // expect_true
 		;
+}
+
+sub assume_operation {
+	my ($title, %args) = @_;
+
+	Test::YAFT::test_frame {
+		my $test = Plack::Test::->create (app);
+		my $request = $args{request} // do {
+			my $method  = $args{request_method} // q (GET);
+			my $request = HTTP::Request::->new ($method, $args{request_uri});
+
+			if ($method eq q (POST)) {
+				my $body = $args{request_body} // q ({});
+
+				$body = JSON::MaybeXS::encode_json ($args{request_data})
+					if exists $args{request_data}
+					;
+
+				$request->header (content_type => q (application/json));
+				$request->content ($body);
+			}
+
+			$request;
+		};
+
+		my $response = $test->request ($request);
+
+		# TODO: expectations: expect_http_response_status, expect_http_response_json_content
+		subtest $title => sub {
+			it q (should respond with http status)
+				=> got    { $response->code }
+				=> expect => $args{expect_status} // HTTP_OK
+				;
+
+			if (exists $args{expect_data}) {
+				it q (should provide response data)
+					=> got    { JSON::MaybeXS::decode_json ($response->content) }
+					=> expect => $args{expect_data}
+					;
+			}
+		};
+	};
 }
 
 sub expect_service_datetime {
@@ -88,12 +151,6 @@ sub fixture {
 
 sub fixture_root {
 	return test_root->child (q (fixture));
-}
-
-sub _default_service_class {
-	_deduce_undef ($SINGLETON_SERVICE_CLASS)
-		// die q (Service class not provided)
-		;
 }
 
 sub assume_service {
