@@ -1,4 +1,6 @@
 
+requires q (DBD::DuckDB);
+requires q (DBI);
 requires q (Moo);
 requires q (Path::Tiny);
 requires q (PerlX::Maybe);

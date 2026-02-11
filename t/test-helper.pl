@@ -8,7 +8,10 @@ use Context::Singleton;
 use Path::Tiny;
 use Test::YAFT;
 
+use HPB::Tech::Test::Giacom::CSV::Reader;
+use HPB::Tech::Test::Giacom::CSV::Source::File;
 use HPB::Tech::Test::Giacom::Model;
+use HPB::Tech::Test::Giacom::Model::DuckDB;
 
 my $SINGLETON_MODEL              = q (singleton-model);
 my $SINGLETON_TESTING_CONSTRAINT = q (singleton-testing-constraint);
@@ -58,8 +61,27 @@ sub fixture_root {
 
 sub model () {
 	_deduce_undef ($SINGLETON_MODEL)
-		// & model_dummy
+		// & model_duckdb_sample
 		;
+}
+
+sub model_duckdb_sample {
+	state $model = do {
+		my $model = HPB::Tech::Test::Giacom::Model::DuckDB::->new (
+			db_file      => Path::Tiny::->tempfile,
+			parquet_file => Path::Tiny::->tempfile,
+		);
+
+		$model->import_csv (
+			HPB::Tech::Test::Giacom::CSV::Reader::->new (
+				source => HPB::Tech::Test::Giacom::CSV::Source::File::->new (
+					path => fixture (q (sample.csv)),
+				),
+			)
+		);
+
+		$model;
+	};
 }
 
 sub model_dummy {
