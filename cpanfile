@@ -1,6 +1,8 @@
 
 requires q (Moo);
 requires q (Path::Tiny);
+requires q (PerlX::Maybe);
+requires q (SQL::Abstract);
 requires q (Syntax::Construct);
 requires q (Text::CSV_XS);
 requires q (Time::Piece);
