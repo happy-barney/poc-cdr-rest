@@ -1,0 +1,15 @@
+
+use v5.14;
+use warnings;
+
+use Syntax::Construct q (package-block);
+
+package HPB::Tech::Test::Giacom v1.0.0 {
+	use Dancer2;
+
+	hook before => sub {
+		content_type q (application/json);
+	};
+
+	1;
+}

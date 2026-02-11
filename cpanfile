@@ -1,9 +1,12 @@
 
+requires q (Cpanel::JSON::XS);
 requires q (DBD::DuckDB);
 requires q (DBI);
+requires q (Dancer2);
 requires q (Moo);
 requires q (Path::Tiny);
 requires q (PerlX::Maybe);
+requires q (Plack);
 requires q (SQL::Abstract);
 requires q (Syntax::Construct);
 requires q (Text::CSV_XS);
