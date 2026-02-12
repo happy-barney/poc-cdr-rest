@@ -1,0 +1,5 @@
+#!/bin/bash
+
+set -eu
+
+plackup -I lib -r -p ${DEW_SERVICE_PORT} bin/app.psgi "$@"

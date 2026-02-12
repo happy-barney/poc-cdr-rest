@@ -61,6 +61,12 @@ function dew-app-perl-run-prove {
 	dew-docker-compose run-or-exec "${service}" prove -r -j $(nproc) -l "$@"
 }
 
+function dew-app-perl-run-serve {
+	local service="$1" ; shift
+
+	dew-docker-compose run-or-exec "${service}" bin/app-serve "$@"
+}
+
 function dew-array-contains () {
 	local i what="$1"; shift
 
@@ -237,6 +243,7 @@ function dew {
 		installdeps) dew-app-perl-installdeps   "app" "$@" ;;
 		perl)        dew-app-perl-run-perl      "app" "$@" ;;
 		prove)       dew-app-perl-run-prove     "app" "$@" ;;
+		serve)       dew-app-perl-run-serve     "app" "$@" ;;
 		test)        dew-app-perl-run-prove     "app" "$@" ;;
 
 		*)
