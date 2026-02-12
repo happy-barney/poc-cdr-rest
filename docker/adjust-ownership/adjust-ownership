@@ -1,0 +1,16 @@
+#!/bin/bash
+
+set -eu
+
+CONTAINER_UID=$(id -u)
+CONTAINER_GID=$(id -g)
+
+echo "${CONTAINER_UID}:${CONTAINER_GID}"
+
+if [ "${CONTAINER_UID}" = "0" ]; then
+	exit 0
+fi
+
+for dir in "$@"; do
+	[[ -d "$dir" ]] && sudo chown -R "${CONTAINER_UID}:${CONTAINER_GID}" "$dir"
+done

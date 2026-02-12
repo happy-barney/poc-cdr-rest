@@ -1,0 +1,26 @@
+---
+services:
+  app:
+    image: ${DEW_SERVICE_NAME}-app-dev:${DEW_SERVICE_REVISION}
+    user: "${DEW_UID}:${DEW_GID}"
+    command:
+      - sleep
+      - infinity
+    working_dir: ${DEW_PROJECT_DIR}
+    volumes:
+      - /etc/passwd:/etc/passwd:ro
+      - ${DEW_PROJECT_DIR}:${DEW_PROJECT_DIR}
+      - perl5-deps:/opt/dependencies/perl5
+    ports:
+      - ${DEW_SERVICE_PORT}:${DEW_SERVICE_PORT}
+    networks:
+      - net
+    environment:
+      DEW_SERVICE_PORT: ${DEW_SERVICE_PORT}
+
+volumes:
+  perl5-deps:
+
+networks:
+  net: {}
+

@@ -29,8 +29,71 @@ function o () {
 	"$@"
 }
 
+function dew-app-perl-installdeps {
+	local service="$1" ; shift
+
+	dew-docker-compose \
+		run-or-exec \
+		"${service}" \
+		cpanm \
+		--quiet \
+		--notest \
+		--with-develop \
+		--skip-installed \
+		--local-lib "/opt/dependencies/perl5" \
+		--configure-timeout 1200 \
+		"$@"
+}
+
+function dew-app-perl-run-perl {
+	local service="$1" ; shift
+
+	dew-docker-compose run-or-exec "${service}" perl -Ilib "$@"
+}
+
+function dew-app-perl-run-prove {
+	local service="$1" ; shift
+
+	dew-docker-compose run-or-exec "${service}" prove -r -j $(nproc) -l "$@"
+}
+
+function dew-array-contains () {
+	local i what="$1"; shift
+
+	for i in "$@" ; do
+		[ "x${i}" == "x${what}" ] && return 0
+	done
+
+	return 1
+}
+
 function dew-docker-compose () {
-    o docker-compose "$@"
+	local command="$1"; shift
+	local options=()
+
+	export DEW_UID=$(id -u)
+	export DEW_GID=$(id -g)
+
+	case "${command}" in
+		run-or-exec)
+			if dew-docker-compose-is-running "${1}"; then
+				command="exec"
+			else
+				command="run"
+			fi
+			;;
+	esac
+
+	case "${command}" in
+		run)
+			! dew-array-contains "--rm" "$@" && options+=("--rm")
+			[ ! -t 0 ] && options+=("-T")
+			dew-array-contains "-T" "{options[0]}" "$@" && exec < /dev/null
+
+			;;
+	esac
+
+    o docker-compose $command "${options[@]}" "$@"
 }
 
 function dew-docker-compose-build {
@@ -40,6 +103,58 @@ function dew-docker-compose-build {
 		--file "${DEW_PROJECT_DIR}/${DEW_COMPOSE_BUILD_FILE}" \
 		"$@" \
 		build
+}
+
+function dew-docker-compose-is-running () {
+	if [[ -z "${1:-}" && ! $(dew-docker-compose ps -q) ]] ; then
+		echo >&2 "Application is not running."
+		return 1
+	fi
+
+	local container_id=$(dew-docker-compose ps -q "${1:-}")
+	if [[ -z "${container_id}" ]]; then
+		echo >&2 "Service '$1' is not running."
+		return 1
+	fi
+
+	local status=$(docker inspect $container_id | jq -r '.[0].State.Status')
+	case "$status" in
+		running) return 0 ;;
+		* ) return 1 ;;
+	esac
+
+	return 1
+}
+
+function dew-docker-compose-logs {
+	dew-docker-compose logs "$@"
+}
+
+function dew-docker-compose-ps {
+	dew-docker-compose ps "$@"
+}
+
+function dew-docker-compose-restart {
+	dew-docker-compose-stop "$@"
+	dew-docker-compose-start "$@"
+}
+
+function dew-docker-compose-run {
+	dew-docker-compose run-or-exec "$@"
+}
+
+function dew-docker-compose-start {
+	dew-docker-compose up --no-start
+
+	dew-docker-compose run app ${DEW_PROJECT_DIR}/docker/adjust-ownership/adjust-ownership /opt/dependencies/
+
+	dew installdeps
+
+	dew-docker-compose up -d
+}
+
+function dew-docker-compose-stop {
+	dew-docker-compose down
 }
 
 function dew-setup-project-dir () {
@@ -66,6 +181,13 @@ USAGE
 COMMANDS
 
     build                   build all images
+    installdeps             install dependencies
+    perl                    run application's perl
+    restart                 restart service
+    run                     run command in application's environment
+    start                   initialize and start service
+    stop                    stop service
+    test                    execute application's tests
 EOF
 }
 
@@ -98,7 +220,20 @@ function dew {
 			;;
 
 		# docker commands
-		build)    dew-docker-compose-build "$@" ;;
+		build)       dew-docker-compose-build   "$@" ;;
+		down)        dew-docker-compose-stop    "$@" ;;
+		logs)        dew-docker-compose-logs    "$@" ;;
+		ps)          dew-docker-compose-ps      "$@" ;;
+		restart)     dew-docker-compose-restart "$@" ;;
+		run)         dew-docker-compose-run     "$@" ;;
+		start)       dew-docker-compose-start   "$@" ;;
+		stop)        dew-docker-compose-stop    "$@" ;;
+		up)          dew-docker-compose-start   "$@" ;;
+
+		installdeps) dew-app-perl-installdeps   "app" "$@" ;;
+		perl)        dew-app-perl-run-perl      "app" "$@" ;;
+		prove)       dew-app-perl-run-prove     "app" "$@" ;;
+		test)        dew-app-perl-run-prove     "app" "$@" ;;
 
 		*)
 			echo "Unknown command '${command}'"
