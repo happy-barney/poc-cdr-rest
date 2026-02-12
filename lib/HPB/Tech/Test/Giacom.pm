@@ -10,6 +10,7 @@ package HPB::Tech::Test::Giacom v1.0.0 {
 	use HPB::Tech::Test::Giacom::REST::Show_CDR;
 	use HPB::Tech::Test::Giacom::REST::Summary;
 	use HPB::Tech::Test::Giacom::REST::Show_Expensive_Calls;
+	use HPB::Tech::Test::Giacom::REST::Show_Caller_CDRs;
 
 	hook before => sub {
 		content_type q (application/json);
