@@ -1,0 +1,22 @@
+#!/usr/bin/env perl
+
+use v5.14;
+use warnings;
+
+use LWP::UserAgent;
+use JSON::MaybeXS;
+
+my $uri = shift;
+my $content = { csv_data => do { undef $/; <> } };
+
+my $request = HTTP::Request::->new (POST => $uri =~ s ([/]?$) (/api/v1/cdrs/import)r);
+$request->header (content_type => q (application/json));
+
+my $ua = LWP::UserAgent->new;
+
+
+
+$request->content (JSON::MaybeXS::encode_json ($content));
+my $response = $ua->request ($request);
+
+say $response->as_string;
